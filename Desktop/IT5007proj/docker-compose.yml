@@ -1,0 +1,35 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:4.4
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  server:
+    build: ./server
+    restart: always
+    environment:
+      MONGO_URL: mongodb://mongo:27017/it5007
+      ADMIN_PASSWORD: 123   # 这里可以改成你自己的后台密码
+      NODE_ENV: production
+      PORT: 3000
+      CLIENT_ORIGIN: http://localhost:5000
+    depends_on:
+      - mongo
+    ports:
+      - "3000:3000"
+
+  ui:
+    build: ./ui
+    restart: always
+    depends_on:
+      - server
+    ports:
+      - "5000:80"
+
+volumes:
+  mongo-data:
